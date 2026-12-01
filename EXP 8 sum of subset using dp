@@ -1,0 +1,49 @@
+#include <stdio.h>
+#define MAX 30
+int n, target, w[MAX], x[MAX], found = 0;
+void sumOfSubset(int i, int s, int rem) {
+    int k, first;
+    if (s == target) {
+        found++;
+        printf("Solution %d: { ", found);
+        first = 1;
+        for (k = 0; k < n; k++)
+            if (x[k]) {
+                printf(first ? "%d" : ", %d", w[k]);
+                first = 0;
+            }
+        printf(" }\n");
+        return;
+    }
+    if (i == n) return;
+    if (s + rem < target) return;
+    if (s > target) return;
+    x[i] = 1;
+    sumOfSubset(i + 1, s + w[i], rem - w[i]);
+    x[i] = 0;
+    sumOfSubset(i + 1, s, rem - w[i]);
+}
+int main(void) {
+    int i, total = 0;
+    printf("Enter number of elements (max %d): ", MAX);
+    if (scanf("%d", &n) != 1 || n < 1 || n > MAX) {
+        printf("Invalid input.\n");
+        return 1;
+    }
+    printf("Enter %d positive integers: ", n);
+    for (i = 0; i < n; i++) {
+        if (scanf("%d", &w[i]) != 1 || w[i] <= 0) {
+            printf("Only positive integers are allowed.\n");
+            return 1;
+        }
+        total += w[i];
+        x[i] = 0;
+    }
+    printf("Enter target sum: ");
+    if (scanf("%d", &target) != 1) return 1;
+    printf("\n");
+    sumOfSubset(0, 0, total);
+    if (found == 0) printf("No subset has sum %d.\n", target);
+    else printf("\nTotal subsets found: %d\n", found);
+    return 0;
+}
