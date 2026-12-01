@@ -1,0 +1,50 @@
+#include <stdio.h>
+#define MAXV 50
+#define MAXE 500
+#define INF 1000000000
+int main(void) {
+    int V, E, src, i, j, changed, negCycle = 0;
+    int eu[MAXE], ev[MAXE], ew[MAXE], dist[MAXV];
+    printf("Enter number of vertices (max %d) and edges (max %d): ", MAXV, MAXE);
+    if (scanf("%d %d", &V, &E) != 2 || V < 1 || V > MAXV || E < 0 || E > MAXE) {
+        printf("Invalid input.\n");
+        return 1;
+    }
+    printf("Enter each edge as: from to weight (vertices 0 to %d)\n", V - 1);
+    for (i = 0; i < E; i++) {
+        if (scanf("%d %d %d", &eu[i], &ev[i], &ew[i]) != 3) return 1;
+        if (eu[i] < 0 || eu[i] >= V || ev[i] < 0 || ev[i] >= V) {
+            printf("Invalid vertex.\n");
+            return 1;
+        }
+    }
+    printf("Enter source vertex: ");
+    if (scanf("%d", &src) != 1 || src < 0 || src >= V) {
+        printf("Invalid source.\n");
+        return 1;
+    }
+    for (i = 0; i < V; i++) dist[i] = INF;
+    dist[src] = 0;
+    for (i = 1; i < V; i++) {
+        changed = 0;
+        for (j = 0; j < E; j++)
+            if (dist[eu[j]] != INF && dist[eu[j]] + ew[j] < dist[ev[j]]) {
+                dist[ev[j]] = dist[eu[j]] + ew[j];
+                changed = 1;
+            }
+        if (!changed) break;
+    }
+    for (j = 0; j < E; j++)
+        if (dist[eu[j]] != INF && dist[eu[j]] + ew[j] < dist[ev[j]]) negCycle = 1;
+    if (negCycle) {
+        printf("\nNegative weight cycle detected. Shortest paths are not defined.\n");
+        return 0;
+    }
+    printf("\nShortest distances from source %d:\n", src);
+    for (i = 0; i < V; i++) {
+        printf("Vertex %d : ", i);
+        if (dist[i] == INF) printf("INF\n");
+        else printf("%d\n", dist[i]);
+    }
+    return 0;
+}
