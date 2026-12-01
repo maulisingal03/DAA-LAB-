@@ -1,0 +1,151 @@
+#include <stdio.h>
+#include <string.h>
+
+#define MAX 100
+
+struct Log
+{
+    int id, attempts, score;
+    char level[10];
+};
+
+void input(struct Log a[], int n);
+void calculate(struct Log a[], int n);
+void display(struct Log a[], int n);
+void mergeSort(struct Log a[], int left, int right);
+void merge(struct Log a[], int left, int mid, int right);
+
+int main()
+{
+    struct Log a[MAX];
+    int n;
+
+    printf("CYBERSECURITY LOG THREAT DETECTION ENGINE\n");
+
+    printf("Enter number of logs: ");
+    scanf("%d", &n);
+
+    if (n < 1 || n > MAX)
+    {
+        printf("Invalid number of logs!");
+        return 0;
+    }
+
+    input(a, n);
+    calculate(a, n);
+
+    printf("\nOriginal Records:\n");
+    display(a, n);
+
+    mergeSort(a, 0, n - 1);
+
+    printf("\nFinal Threat Report (Ascending Order):\n");
+    display(a, n);
+
+    return 0;
+}
+
+// Input function
+void input(struct Log a[], int n)
+{
+    int i;
+
+    for (i = 0; i < n; i++)
+    {
+        printf("\nEnter Log ID: ");
+        scanf("%d", &a[i].id);
+
+        printf("Failed login attempts: ");
+        scanf("%d", &a[i].attempts);
+    }
+}
+
+// Calculate score and threat level
+void calculate(struct Log a[], int n)
+{
+    int i;
+
+    for (i = 0; i < n; i++)
+    {
+        if (a[i].attempts == 0)
+        {
+            a[i].score = 0;
+            strcpy(a[i].level, "Normal");
+        }
+        else if (a[i].attempts <= 2)
+        {
+            a[i].score = 20;
+            strcpy(a[i].level, "Low");
+        }
+        else if (a[i].attempts <= 4)
+        {
+            a[i].score = 40;
+            strcpy(a[i].level, "Medium");
+        }
+        else if (a[i].attempts <= 7)
+        {
+            a[i].score = 70;
+            strcpy(a[i].level, "High");
+        }
+        else
+        {
+            a[i].score = 90;
+            strcpy(a[i].level, "Critical");
+        }
+    }
+}
+
+// Display function
+void display(struct Log a[], int n)
+{
+    int i;
+
+    printf("\nID\tAttempts\tScore\tLevel\n");
+
+    for (i = 0; i < n; i++)
+    {
+        printf("%d\t%d\t%d\t%s\n",
+               a[i].id, a[i].attempts,
+               a[i].score, a[i].level);
+    }
+}
+
+// Merge Sort using Divide and Conquer
+void mergeSort(struct Log a[], int left, int right)
+{
+    int mid;
+
+    if (left < right)
+    {
+        mid = (left + right) / 2;
+
+        mergeSort(a, left, mid);
+        mergeSort(a, mid + 1, right);
+
+        merge(a, left, mid, right);
+    }
+}
+
+// Merge two sorted halves
+void merge(struct Log a[], int left, int mid, int right)
+{
+    struct Log temp[MAX];
+    int i = left, j = mid + 1, k = left;
+
+    while (i <= mid && j <= right)
+    {
+        if (a[i].score <= a[j].score)
+            temp[k++] = a[i++];
+        else
+            temp[k++] = a[j++];
+    }
+
+    while (i <= mid)
+        temp[k++] = a[i++];
+
+    while (j <= right)
+        temp[k++] = a[j++];
+
+    for (i = left; i <= right; i++)
+        a[i] = temp[i];
+}
